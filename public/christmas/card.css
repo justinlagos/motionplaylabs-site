@@ -28,6 +28,15 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 .pill.line { background: transparent; color: var(--ink); } .pill:active { transform: scale(.95); } .pill:disabled { opacity: .35; cursor: default; }
 .acts { position: absolute; left: 0; right: 0; bottom: calc(38px + env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 10px; pointer-events: none; opacity: 0; transform: translateY(10px); transition: opacity .5s, transform .5s; visibility: hidden; }
 .done .acts { opacity: 1; transform: none; visibility: visible; transition-delay: 1.2s; } .done .acts button { pointer-events: auto; }
+.ask { position: absolute; left: 50%; width: 330px; margin-left: -165px; bottom: calc(84px + env(safe-area-inset-bottom)); height: 60px; pointer-events: none; visibility: hidden; }
+.done .ask { visibility: visible; } .ask .hand { font-size: 24px; line-height: 34px; text-align: center; white-space: nowrap; transform: rotate(-1.5deg); clip-path: inset(-20% 100% -30% -5%); }
+.done .ask .hand { animation: write 1.3s 1.7s cubic-bezier(.45,.1,.5,.95) forwards; }
+.ask svg { position: absolute; left: 92px; top: 31px; width: 36px; overflow: visible; } .ask path { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 60; stroke-dashoffset: 60; }
+.done .ask path { animation: draw .4s 2.9s ease-in-out forwards; } .done .ask path + path { animation: draw .3s 3.25s ease-out forwards; }
+.acts .pill { padding: 0 18px; white-space: nowrap; }
+.done #share { animation: call 3.4s 3.6s ease-in-out infinite; } .sharing #share { animation: none !important; }
+@keyframes call { 0%, 24%, 100% { transform: none; } 6% { transform: scale(1.07) rotate(-1.5deg); } 12% { transform: scale(.98) rotate(1deg); } 18% { transform: scale(1.03); } }
+@media (max-height: 479px) { .ask { display: none; } }
 footer { position: absolute; left: 0; right: 0; bottom: env(safe-area-inset-bottom); text-align: center; font-size: 12px; line-height: 36px; pointer-events: none; } footer a { color: inherit; pointer-events: auto; font-weight: 600; text-underline-offset: 3px; display: inline-block; padding: 0 4px; }
 .sheet { position: absolute; left: 50%; bottom: 0; width: min(100%, 460px); transform: translate(-50%, 105%); visibility: hidden; transition: transform .45s cubic-bezier(.2,.9,.25,1.08), visibility 0s .45s; background: #f4f3f7; border-radius: 22px 22px 0 0; padding: 20px 22px calc(20px + env(safe-area-inset-bottom)); cursor: default; z-index: 3; }
 .sharing .sheet { transform: translate(-50%, 0); visibility: visible; transition-delay: 0s; }
@@ -41,4 +50,4 @@ button:focus-visible, #stage:focus-visible { outline: 2px solid var(--ink); outl
 .saveWrap p { margin: 0; }
 .fallback { position: absolute; inset: 0; margin: auto; height: max-content; padding: 32px; text-align: center; font-size: 18px; }
 @media (min-width: 900px) { .intro .hand { font-size: 44px; } .intro { width: 400px; margin-left: -200px; } }
-@media (prefers-reduced-motion: reduce) { .intro span { animation-duration: .01s !important; animation-delay: 0s !important; } .intro path { animation-delay: 0s !important; animation-duration: .01s !important; } }
+@media (prefers-reduced-motion: reduce) { .done #share { animation: none; } .ask .hand, .ask path { animation-duration: .01s !important; animation-delay: 0s !important; } .intro span { animation-duration: .01s !important; animation-delay: 0s !important; } .intro path { animation-delay: 0s !important; animation-duration: .01s !important; } }
