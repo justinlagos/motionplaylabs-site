@@ -39,6 +39,7 @@ npm run preview:site     # static, self-contained copy in preview-site/ (no cont
 | Contact form email | `src/app/api/contact/route.ts` |
 | Festival Town page: hero, tasters, festival square | `src/app/festival-town/` (`Playground.tsx` holds the five tasters, `ft.css` the styles) |
 | Festival Town facts: places, activities, characters | `src/content/festival-town.ts` |
+| Christmas card (`/christmas/`, names as `/christmas/Ada/`, numbers at `/christmas/#analytics`) | `public/christmas/`, counts kept by the Netlify project `mpl-card-counter` |
 | Festival Town waitlist | `src/app/api/festival-town/waitlist/route.ts` |
 
 ## Footage
