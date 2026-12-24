@@ -14,6 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/work/",
     "/products/",
     "/festival-town/",
+    "/christmas/",
     "/school/",
     "/lab-notes/",
     "/company/",
