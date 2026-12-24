@@ -267,7 +267,7 @@ function blow() {
 function reset() {
   bodies = []; volume = 0; bag = []; full = started = done = false; wave = 0; scatter = 0; gold = null; taps = 0; plays++; lights.on = false; lights.party = 0; rings.length = 0; stage.classList.remove('started', 'go'); void stage.offsetWidth; stage.classList.add('go', 'quick'); intro();
 }
-const STARS = ['tree', 'danfo', 'drum', 'nut', 'ank', 'bear', 'horse'];
+const STARS = ['drum', 'danfo', 'ank', 'tree', 'nut', 'bear', 'horse'];
 function intro() { const k = STARS[plays % STARS.length]; add(k, 0, -box.h * .16, 0, k === 'tree' ? 1.12 : 1.3, .25); lastTouch = clock; }
 
 /* ---------- the sign: corrugated card on two ropes ---------- */
@@ -396,7 +396,7 @@ let W, H, ppu, off, dpr = Math.min(devicePixelRatio || 1, 2.5), dist;
 function frameFor(w, h, m) { const fw = Math.min(w - m.x * 2, (h - m.t - m.b) * 1.5), fh = h - m.t - m.b, as = fw / fh; return { hw: Math.sqrt(AREA * as) / 2, hh: Math.sqrt(AREA / as) / 2, ppu: fw / Math.sqrt(AREA * as), off: (m.t - m.b) / 2 }; }
 function aim(w, h, f) { cam.aspect = w / h; dist = h / f.ppu / 2 / Math.tan(cam.fov * Math.PI / 360) + .9; cam.setViewOffset(w, h, 0, -f.off, w, h); ppu = f.ppu; off = f.off; }
 function layout() {
-  W = stage.clientWidth; H = stage.clientHeight; const f = frameFor(W, H, { x: Math.max(24, W * .062), t: 54, b: 108 });
+  W = stage.clientWidth; H = stage.clientHeight; const f = frameFor(W, H, { x: Math.max(24, W * .062), t: 54, b: H < 480 ? 108 : 164 });
   box.w = f.hw; box.h = f.hh; aim(W, H, f); renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
   $('#intro').style.top = `calc(50% + ${off - box.h * ppu * .16 - 238}px)`;
   const s = key.shadow.camera, r = Math.max(box.w, box.h) + 2.6; s.left = -Math.min(r, box.w + 3); s.right = Math.min(r, box.w + 3); s.top = box.h + 3; s.bottom = -box.h - 3; s.near = 2; s.far = 32; s.updateProjectionMatrix();
@@ -424,21 +424,21 @@ nameBox.oninput = () => { judge(); if (mine) sign.wx += .5; };
 function openSheet() { sheetOpen = true; stage.classList.add('sharing'); $('#sheet').inert = false; const r = $('#sheet').offsetHeight; sign.up = Math.max(0, (r / 2 - 10) / ppu); judge(); track('share_open', 1); if (matchMedia('(pointer: fine)').matches) nameBox.focus({ preventScroll: true }); }
 function closeSheet() { if (!sheetOpen) return; sheetOpen = false; stage.classList.remove('sharing'); $('#sheet').inert = true; nameBox.blur(); sign.up = 0; if (mine) FROM = mine; write(FROM); }
 $('#share').onclick = () => { sound.wake(); openSheet(); }; $('#sheetX').onclick = closeSheet;
-const words = () => `Merry Christmas from ${mine}. Tap the screen to fill it up: ${linkFor(mine)}`;
+const words = () => `Merry Christmas from ${mine}. Tap the screen to fill it up, then put your name on it and share yours: ${linkFor(mine)}`;
 async function copy(t) { try { await navigator.clipboard.writeText(t); return true; } catch (e) { const i = document.createElement('textarea'); i.value = t; document.body.append(i); i.select(); const ok = document.execCommand('copy'); i.remove(); return ok; } }
 $('#copy').onclick = async () => { if (!mine) return; msg.textContent = await copy(linkFor(mine)) ? 'Link copied. Paste it anywhere.' : linkFor(mine); track('s_copy'); };
 $('#wa').onclick = () => { if (!mine) return; track('s_whatsapp'); const a = document.createElement('a'); a.href = 'https://wa.me/?text=' + encodeURIComponent(words()); a.target = '_blank'; a.rel = 'noopener'; a.click(); };
-$('#more').onclick = async () => { if (!mine) return; try { if (!navigator.share) throw 0; await navigator.share({ title: 'Merry Christmas', text: `Merry Christmas from ${mine}. Tap the screen to fill it up:`, url: linkFor(mine) }); track('s_more'); } catch (e) { if (e && e.name === 'AbortError') return; msg.textContent = await copy(words()) ? 'Message copied. Paste it anywhere.' : linkFor(mine); track('s_copy'); } };
+$('#more').onclick = async () => { if (!mine) return; try { if (!navigator.share) throw 0; await navigator.share({ title: 'Merry Christmas', text: `Merry Christmas from ${mine}. Tap the screen to fill it up, then put your name on it and share yours:`, url: linkFor(mine) }); track('s_more'); } catch (e) { if (e && e.name === 'AbortError') return; msg.textContent = await copy(words()) ? 'Message copied. Paste it anywhere.' : linkFor(mine); track('s_copy'); } };
 if (FRAMED || !navigator.share) $('#more').textContent = 'Copy message';
 $('#save').onclick = async () => { if (!mine) return; track('s_picture'); const url = poster(); if (!FRAMED && navigator.canShare) { try { const f = new File([await (await fetch(url)).blob()], 'Merry Christmas.jpg', { type: 'image/jpeg' }); if (navigator.canShare({ files: [f] }) && matchMedia('(pointer: coarse)').matches) { await navigator.share({ files: [f] }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } }
   $('#saveImg').src = url; $('#saveHint').textContent = matchMedia('(pointer: coarse)').matches ? 'Press and hold the picture to save it.' : 'Right-click the picture to save it.'; $('#saveWrap').hidden = false; };
 $('#saveClose').onclick = () => { $('#saveWrap').hidden = true; };
 function poster() {
   const wide = W / H > .8, w = wide ? 1600 : 1080, h = wide ? 1200 : 1920, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
-  const p = Math.min((w - 90) / (2 * box.w + .9), (h - 190) / (2 * box.h + .9)), up = sign.up, y = sign.y, hold = [sign.rx, sign.ry, sign.rz, sign.x]; sign.y = sign.rest; sign.rx = .02; sign.ry = -.05; sign.rz = -.015; sign.x = 0;
-  renderer.setPixelRatio(1); renderer.setSize(w, h, false); aim(w, h, { ppu: p, off: -24 }); cam.updateProjectionMatrix(); draw(true); x.drawImage(renderer.domElement, 0, 0);
+  const p = Math.min((w - 90) / (2 * box.w + .9), (h - 260) / (2 * box.h + .9)), up = sign.up, y = sign.y, hold = [sign.rx, sign.ry, sign.rz, sign.x]; sign.y = sign.rest; sign.rx = .02; sign.ry = -.05; sign.rz = -.015; sign.x = 0;
+  renderer.setPixelRatio(1); renderer.setSize(w, h, false); aim(w, h, { ppu: p, off: -44 }); cam.updateProjectionMatrix(); draw(true); x.drawImage(renderer.domElement, 0, 0);
   sign.up = up; sign.y = y; [sign.rx, sign.ry, sign.rz, sign.x] = hold; layout(); draw();
-  x.fillStyle = '#23253a'; x.textAlign = 'center'; x.font = '500 26px system-ui, -apple-system, Arial, sans-serif'; x.fillText('Designed and created by MotionPlay Labs  ·  motionplaylabs.com', w / 2, h - 44); return c.toDataURL('image/jpeg', .92);
+  x.fillStyle = x.strokeStyle = '#23253a'; x.textAlign = 'center'; x.font = '58px Hand, cursive'; x.lineWidth = 1; const pl = 'put your name on yours'; x.fillText(pl, w / 2, h - 96); x.strokeText(pl, w / 2, h - 96); x.font = '500 26px system-ui, -apple-system, Arial, sans-serif'; x.fillText('motionplaylabs.com/christmas  ·  Designed and created by MotionPlay Labs', w / 2, h - 44); return c.toDataURL('image/jpeg', .92);
 }
 
 if (window.visualViewport) visualViewport.addEventListener('resize', () => { const v = visualViewport; $('#sheet').style.bottom = Math.max(0, innerHeight - v.height - v.offsetTop) + 'px'; });   // stay above the keyboard
